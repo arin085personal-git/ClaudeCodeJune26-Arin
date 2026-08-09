@@ -1,0 +1,267 @@
+{
+  "source": "https://api.sap.com/odata/1.0/catalog.svc/ContentPackages('SAPCloudALM')/Artifacts",
+  "harvestedAt": "2026-08-09T08:39:07.062Z",
+  "count": 26,
+  "apis": [
+    {
+      "id": "CALM_ANALYTICS",
+      "title": "SAP Cloud ALM Analytics",
+      "description": "Access to all analytics from SAP Cloud ALM data providers.",
+      "version": "1.0.0",
+      "protocol": "REST",
+      "state": "ACTIVE",
+      "area": "shared",
+      "hubUrl": "https://api.sap.com/api/CALM_ANALYTICS/overview"
+    },
+    {
+      "id": "CALM_ANALYTICS_ODATA",
+      "title": "SAP Cloud ALM Analytics",
+      "description": "Access to all analytics from SAP Cloud ALM data providers.",
+      "version": "1.0.0",
+      "protocol": "ODATAV4",
+      "state": "ACTIVE",
+      "area": "shared",
+      "hubUrl": "https://api.sap.com/api/CALM_ANALYTICS_ODATA/overview"
+    },
+    {
+      "id": "CALM_BSM",
+      "title": "SAP Cloud ALM Status Events",
+      "description": "Get downtime events (disruptions, degradations, maintenance etc) from Business Service Management",
+      "version": "1.0.0",
+      "protocol": "REST",
+      "state": "ACTIVE",
+      "area": "operations",
+      "hubUrl": "https://api.sap.com/api/CALM_BSM/overview"
+    },
+    {
+      "id": "CALM_CDM_ODATA",
+      "title": "SAP Cloud ALM Features",
+      "description": "Allows to read and query Features with their related entities.",
+      "version": "1.0.6",
+      "protocol": "ODATAV4",
+      "state": "BETA",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_CDM_ODATA/overview"
+    },
+    {
+      "id": "CALM_EVENT_SITUATIONS",
+      "title": "SAP Cloud ALM Event  Situations",
+      "description": "Allows to close, update event situations",
+      "version": "1.0.0",
+      "protocol": "REST",
+      "state": "ACTIVE",
+      "area": "operations",
+      "hubUrl": "https://api.sap.com/api/CALM_EVENT_SITUATIONS/overview"
+    },
+    {
+      "id": "CALM_IAM",
+      "title": "SAP Cloud ALM Issues",
+      "description": "Allows updating the status, priority, and due date of Issues and Actions from an external system.",
+      "version": "1.0.5",
+      "protocol": "ODATAV4",
+      "state": "BETA",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_IAM/overview"
+    },
+    {
+      "id": "CALM_ITSM",
+      "title": "SAP Cloud ALM ITSM",
+      "description": "Support cases management from ITSM system in SAP Cloud ALM.",
+      "version": "1.5.0",
+      "protocol": "REST",
+      "state": "ACTIVE",
+      "area": "operations",
+      "hubUrl": "https://api.sap.com/api/CALM_ITSM/overview"
+    },
+    {
+      "id": "CALM_LMS",
+      "title": "SAP Cloud ALM Landscape",
+      "description": "Manage landscape objects (cloud services, technical systems) and Access Control Lists via SCIM 2.0 in Landscape Management Service",
+      "version": "1.0.0",
+      "protocol": "REST",
+      "state": "ACTIVE",
+      "area": "shared",
+      "hubUrl": "https://api.sap.com/api/CALM_LMS/overview"
+    },
+    {
+      "id": "CALM_LOGS",
+      "title": "SAP Cloud ALM Raw Logs",
+      "description": "Inject or consume SAP Cloud ALM log records using OpenTelemetry format.",
+      "version": "1.0.1",
+      "protocol": "REST",
+      "state": "ACTIVE",
+      "area": "operations",
+      "hubUrl": "https://api.sap.com/api/CALM_LOGS/overview"
+    },
+    {
+      "id": "CALM_METRICS",
+      "title": "SAP Cloud ALM Raw Metrics",
+      "description": "Inject or consume SAP Cloud ALM metrics using OpenMetrics or OpenTelemetry format.",
+      "version": "1.0.1",
+      "protocol": "REST",
+      "state": "ACTIVE",
+      "area": "operations",
+      "hubUrl": "https://api.sap.com/api/CALM_METRICS/overview"
+    },
+    {
+      "id": "CALM_PH",
+      "title": "SAP Cloud ALM Process Hierarchy",
+      "description": "Allows to create, read, update, query and delete Process Hierarchy Nodes with their related entities.",
+      "version": "1.2.0",
+      "protocol": "ODATAV4",
+      "state": "ACTIVE",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_PH/overview"
+    },
+    {
+      "id": "CALM_PJM",
+      "title": "SAP Cloud ALM Projects",
+      "description": "Allows to get or create projects in project management.",
+      "version": "1.0.11",
+      "protocol": "REST",
+      "state": "ACTIVE",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_PJM/overview"
+    },
+    {
+      "id": "CALM_PM",
+      "title": "SAP Cloud ALM Process Scopes",
+      "description": "Allows to get, create, modify, or delete entities in process management.",
+      "version": "1.1.0",
+      "protocol": "REST",
+      "state": "ACTIVE",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_PM/overview"
+    },
+    {
+      "id": "CALM_PMGE",
+      "title": "SAP Cloud ALM Custom Processes",
+      "description": "Allows to get, create, modify, or delete entities in process authoring",
+      "version": "1.0.0",
+      "protocol": "REST",
+      "state": "ACTIVE",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_PMGE/overview"
+    },
+    {
+      "id": "CALM_RESOURCE_CHANGES",
+      "title": "SAP Cloud ALM Resource Changes",
+      "description": "This API notifies external third party applications about changes on SAP Cloud ALM resources.",
+      "version": "1.0.0",
+      "protocol": "REST",
+      "state": "ACTIVE",
+      "area": "operations",
+      "hubUrl": "https://api.sap.com/api/CALM_RESOURCE_CHANGES/overview"
+    },
+    {
+      "id": "CALM_SD",
+      "title": "SAP Cloud ALM Documents",
+      "description": "Allows to create, read, query and delete documents with their related entities.",
+      "version": "1.0.4",
+      "protocol": "ODATAV4",
+      "state": "BETA",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_SD/overview"
+    },
+    {
+      "id": "CALM_SR",
+      "title": "SAP Cloud ALM Service Request API",
+      "description": "Service request management in the SAP Support Backbone.",
+      "version": "1.0.1",
+      "protocol": "REST",
+      "state": "ACTIVE",
+      "area": "shared",
+      "hubUrl": "https://api.sap.com/api/CALM_SR/overview"
+    },
+    {
+      "id": "CALM_TEST_AUTOMATION",
+      "title": "SAP Cloud ALM Test Automation",
+      "description": "Allows cloud-based test automation providers to integrate with SAP Cloud ALM.",
+      "version": "1.0.13",
+      "protocol": "REST",
+      "state": "ACTIVE",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_TEST_AUTOMATION/overview"
+    },
+    {
+      "id": "CALM_TKM",
+      "title": "SAP Cloud ALM Tasks",
+      "description": "Allows to get, create, modify or delete tasks in task management.",
+      "version": "1.0.30",
+      "protocol": "REST",
+      "state": "ACTIVE",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_TKM/overview"
+    },
+    {
+      "id": "CALM_TM",
+      "title": "SAP Cloud ALM Test Cases",
+      "description": "Allows creation, reading, querying, and deletion of Manual Test Cases and their related entities, as well as read access to Automated Test Cases.",
+      "version": "1.0.5",
+      "protocol": "ODATAV4",
+      "state": "BETA",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_TM/overview"
+    },
+    {
+      "id": "CALM_TM_PLAN",
+      "title": "SAP Cloud ALM Test Plans",
+      "description": "Allows reading and partial updating of Test Plans and their related entities in SAP Cloud ALM.",
+      "version": "1.0.0",
+      "protocol": "ODATAV4",
+      "state": "BETA",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_TM_PLAN/overview"
+    },
+    {
+      "id": "CALM_TRACES",
+      "title": "SAP Cloud ALM Raw Traces",
+      "description": "Consume SAP Cloud ALM trace spans using OpenTelemetry format.",
+      "version": "1.0.1",
+      "protocol": "REST",
+      "state": "BETA",
+      "area": "operations",
+      "hubUrl": "https://api.sap.com/api/CALM_TRACES/overview"
+    },
+    {
+      "id": "CALM_XLIB_APP",
+      "title": "SAP Cloud ALM Cross Library Applications",
+      "description": "Allows to create, read, update and delete cross-library elements of type application.",
+      "version": "1.0.2",
+      "protocol": "ODATAV4",
+      "state": "BETA",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_XLIB_APP/overview"
+    },
+    {
+      "id": "CALM_XLIB_CON",
+      "title": "SAP Cloud ALM Cross Library Configurations",
+      "description": "Allows to create, read, update and delete cross-library elements of type configuration.",
+      "version": "1.0.1",
+      "protocol": "ODATAV4",
+      "state": "BETA",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_XLIB_CON/overview"
+    },
+    {
+      "id": "CALM_XLIB_DEV",
+      "title": "SAP Cloud ALM Cross-Library Developments",
+      "description": "Allows to create, read, update and delete cross-library elements of type development.",
+      "version": "1.0.2",
+      "protocol": "ODATAV4",
+      "state": "BETA",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_XLIB_DEV/overview"
+    },
+    {
+      "id": "CALM_XLIB_INT",
+      "title": "SAP Cloud ALM Cross Library Interfaces",
+      "description": "Allows to create, read, update and delete cross-library elements of type interface.",
+      "version": "1.0.1",
+      "protocol": "ODATAV4",
+      "state": "BETA",
+      "area": "implementation",
+      "hubUrl": "https://api.sap.com/api/CALM_XLIB_INT/overview"
+    }
+  ]
+}

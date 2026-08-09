@@ -1,0 +1,24 @@
+{
+  "name": "sap-cloud-alm-openapi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Download the SAP Cloud ALM OpenAPI specifications from SAP Business Accelerator Hub",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test src/selftest.ts",
+    "catalog": "node --experimental-strip-types src/catalog.ts",
+    "login": "node --experimental-strip-types src/login.ts",
+    "download": "node --experimental-strip-types src/download.ts"
+  },
+  "dependencies": {
+    "playwright": "^1.56.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

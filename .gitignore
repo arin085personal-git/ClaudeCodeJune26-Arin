@@ -1,0 +1,5 @@
+node_modules/
+
+# api.sap.com browser session produced by `npm run login`.
+# Never commit this - it is a live credential.
+auth.json
