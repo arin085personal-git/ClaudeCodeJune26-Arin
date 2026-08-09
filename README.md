@@ -67,6 +67,24 @@ the specification lifted out of it. If that yields nothing, the API reference pa
 the specification is picked out of the page's own network traffic — the page cannot render without
 loading it, so this keeps working even if SAP changes the download URL.
 
+## No Node, no install: the browser snippet
+
+[`browser/extract-specs.js`](browser/extract-specs.js) does the whole job from your own browser.
+Nothing is installed and no credential moves anywhere — it reuses the session already in the tab.
+
+1. Sign in at <https://api.sap.com/> ("Log On", top right).
+2. Stay on an api.sap.com page, open DevTools (F12) → **Console**.
+3. Chrome only, first time: type `allow pasting` and press Enter.
+4. Paste the whole file, press Enter.
+5. `sap-cloud-alm-openapi.zip` lands in your Downloads folder.
+
+It lists the APIs from the public catalogue, fetches each specification, and bundles them with a
+`manifest.json` recording ids, versions, protocols and states. Whatever SAP returns is stored
+untouched — `.zip` if SAP serves an archive, `.json` if it serves the bare document. Re-run any
+time with `CALM.run()`.
+
+If it reports `not signed in`, the session lapsed: click Log On and run `CALM.run()` again.
+
 ## Zip files
 
 There are two different zips in play, so it is worth being precise about which you want.
