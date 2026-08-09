@@ -13,7 +13,9 @@
     "catalog": "node --experimental-strip-types src/catalog.ts",
     "login": "node --experimental-strip-types src/login.ts",
     "download": "node --experimental-strip-types src/download.ts",
-    "package": "node --experimental-strip-types src/package.ts"
+    "package": "node --experimental-strip-types src/package.ts",
+    "bookmarklet": "node browser/build-bookmarklet.mjs",
+    "page": "node browser/build-page.mjs"
   },
   "dependencies": {
     "jszip": "^3.10.1",
