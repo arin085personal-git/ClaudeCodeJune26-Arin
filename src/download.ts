@@ -170,6 +170,38 @@ interface FetchedPayload {
 }
 
 /**
+ * How authenticated bytes are pulled from the Hub.
+ *
+ * Two transports exist because two very different situations need serving. A saved browser
+ * profile can also fall back to scraping the reference page, but a bare session cookie needs
+ * no browser at all - which matters on machines and CI runners where Chromium cannot run.
+ */
+type FetchBytes = (url: string) => Promise<{ ok: boolean; bytes: Buffer }>;
+
+/** Transport backed by a `Cookie` header. No browser involved. */
+export function cookieTransport(cookie: string): FetchBytes {
+  return async (url) => {
+    const response = await fetch(url, {
+      headers: { accept: 'application/json', cookie },
+      redirect: 'follow',
+    });
+    const bytes = Buffer.from(await response.arrayBuffer());
+    return { ok: response.ok, bytes };
+  };
+}
+
+/** Transport backed by a Playwright context holding a saved storage state. */
+function browserTransport(context: BrowserContext): FetchBytes {
+  return async (url) => {
+    const response = await context.request.get(url, {
+      headers: { accept: 'application/json' },
+      timeout: 60_000,
+    });
+    return { ok: response.ok(), bytes: await response.body() };
+  };
+}
+
+/**
  * Fast path: the artifact's media resource on the OData catalogue.
  *
  * SAP does not document the payload shape here. It may be the bare document or a ZIP bundle,
@@ -177,17 +209,14 @@ interface FetchedPayload {
  * reported as a miss and handed to the interception fallback.
  */
 async function fetchViaArtifactValue(
-  context: BrowserContext,
+  fetchBytes: FetchBytes,
   apiId: string,
 ): Promise<FetchedPayload | null> {
   const url = artifactValueUrl(apiId);
-  const response = await context.request.get(url, {
-    headers: { accept: 'application/json' },
-    timeout: 60_000,
-  });
-  if (!response.ok()) return null;
+  const response = await fetchBytes(url);
+  if (!response.ok) return null;
 
-  const raw = await response.body();
+  const raw = response.bytes;
 
   if (isZip(raw)) {
     return { document: await specFromZip(raw), raw, rawExtension: 'zip' };
@@ -301,15 +330,23 @@ async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
   if (options === null) return;
 
-  try {
-    await fs.access(AUTH_STATE_PATH);
-  } catch {
-    console.error(
-      `No saved session at ${AUTH_STATE_PATH}.\n` +
-        'Run `npm run login` first - the specification files are behind an api.sap.com sign-in.',
-    );
-    process.exitCode = 1;
-    return;
+  // A raw Cookie header wins when present: it needs no browser, so it works on machines and
+  // CI runners where Chromium cannot run. Otherwise fall back to the saved browser profile.
+  const cookie = process.env['SAP_HUB_COOKIE']?.trim();
+
+  if (!cookie) {
+    try {
+      await fs.access(AUTH_STATE_PATH);
+    } catch {
+      console.error(
+        `No session available.\n\n` +
+          `Either run \`npm run login\` to save one to ${AUTH_STATE_PATH},\n` +
+          'or set SAP_HUB_COOKIE to the Cookie header from a signed-in api.sap.com request.\n\n' +
+          'The specification files are behind an api.sap.com sign-in either way.',
+      );
+      process.exitCode = 1;
+      return;
+    }
   }
 
   const catalog = await loadCatalog();
@@ -322,9 +359,14 @@ async function main(): Promise<void> {
   }
 
   const index = await readIndex();
-  const browser = await launchBrowser();
-  const context = await browser.newContext({ storageState: AUTH_STATE_PATH });
-  const page = await context.newPage();
+
+  // Only spin up a browser when there is no cookie - the reference-page fallback needs one.
+  const browser = cookie ? null : await launchBrowser();
+  const context = browser ? await browser.newContext({ storageState: AUTH_STATE_PATH }) : null;
+  const page = context ? await context.newPage() : null;
+  const fetchBytes = cookie ? cookieTransport(cookie) : browserTransport(context!);
+
+  if (cookie) console.log('Using SAP_HUB_COOKIE (no browser).\n');
 
   let downloaded = 0;
   let skipped = 0;
@@ -349,7 +391,7 @@ async function main(): Promise<void> {
         }
       }
 
-      const payload = await fetchViaArtifactValue(context, api.id);
+      const payload = await fetchViaArtifactValue(fetchBytes, api.id);
       let rawFile: string | null = null;
 
       if (payload && options.keepRaw) {
@@ -359,7 +401,8 @@ async function main(): Promise<void> {
         rawFile = path.relative(SPECS_DIR, rawTarget);
       }
 
-      const document = payload?.document ?? (await fetchViaReferencePage(page, api.id));
+      const document =
+        payload?.document ?? (page ? await fetchViaReferencePage(page, api.id) : null);
 
       if (!document) {
         console.error(`  x ${api.id.padEnd(22)} ${api.version.padEnd(8)} no OpenAPI document found`);
@@ -401,13 +444,12 @@ async function main(): Promise<void> {
     if (error instanceof SessionExpiredError) {
       console.error(`\n${error.message}`);
       await writeIndex(index);
-      await browser.close();
       process.exitCode = 1;
       return;
     }
     throw error;
   } finally {
-    if (browser.isConnected()) await browser.close();
+    if (browser?.isConnected()) await browser.close();
   }
 
   await writeIndex(index);

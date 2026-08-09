@@ -46,6 +46,27 @@ fine, it just waits for you. On success the session is saved to `auth.json` and 
 
 This needs a desktop session, so it cannot run on a headless server or in CI.
 
+### Running without a browser: `SAP_HUB_COOKIE`
+
+Some machines cannot run Chromium at all — headless servers, CI, locked-down containers. For
+those, hand the downloader a session cookie instead and it skips the browser entirely:
+
+```bash
+export SAP_HUB_COOKIE='<the whole Cookie header from a signed-in api.sap.com request>'
+npm run download
+```
+
+To get it: signed in at api.sap.com, open DevTools → **Network**, click any request to
+`api.sap.com`, and copy the full value of the `Cookie:` request header.
+
+That value is a live session — anyone holding it is signed in as you until it expires. Treat it
+like a password, keep it out of commits and shell history, and sign out of api.sap.com when you
+are done to invalidate it. `npm run login` avoids the issue entirely by keeping the session on
+your own disk, so prefer that when a browser is available.
+
+In cookie mode the reference-page fallback is unavailable, since that one genuinely needs a
+browser. The artifact route (including ZIP unpacking) is all that runs.
+
 ### `npm run download`
 
 ```bash

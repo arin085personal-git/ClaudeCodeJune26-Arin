@@ -51,7 +51,7 @@ export class SessionExpiredError extends Error {
   constructor(what: string) {
     super(
       `api.sap.com returned its login page for ${what}.\n` +
-        'The saved session is missing or expired - run `npm run login` and try again.',
+        'The session is missing or expired - run `npm run login` again, or refresh SAP_HUB_COOKIE.',
     );
     this.name = 'SessionExpiredError';
   }
