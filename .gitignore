@@ -1,5 +1,8 @@
 node_modules/
 
+# Zip bundles built by `npm run package` - reproducible from specs/.
+dist/
+
 # api.sap.com browser session produced by `npm run login`.
 # Never commit this - it is a live credential.
 auth.json

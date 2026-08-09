@@ -12,9 +12,11 @@
     "test": "node --experimental-strip-types --test src/selftest.ts",
     "catalog": "node --experimental-strip-types src/catalog.ts",
     "login": "node --experimental-strip-types src/login.ts",
-    "download": "node --experimental-strip-types src/download.ts"
+    "download": "node --experimental-strip-types src/download.ts",
+    "package": "node --experimental-strip-types src/package.ts"
   },
   "dependencies": {
+    "jszip": "^3.10.1",
     "playwright": "^1.56.1"
   },
   "devDependencies": {

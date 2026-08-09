@@ -24,6 +24,10 @@ export const AUTH_STATE_PATH = path.join(REPO_ROOT, 'auth.json');
 export const CATALOG_PATH = path.join(REPO_ROOT, 'catalog', 'catalog.json');
 export const SPECS_DIR = path.join(REPO_ROOT, 'specs');
 export const SPEC_INDEX_PATH = path.join(SPECS_DIR, 'index.json');
+/** Untouched payloads exactly as SAP served them - ZIP archives included. */
+export const RAW_DIR = path.join(REPO_ROOT, 'specs', 'raw');
+/** Zip bundles produced by `npm run package`. */
+export const DIST_DIR = path.join(REPO_ROOT, 'dist');
 
 /**
  * Marker emitted by the Hub's JavaScript login redirect. Present in the HTML that every
@@ -33,6 +37,14 @@ const LOGIN_SHIM_MARKER = 'fragmentAfterLogin';
 
 export function isLoginShim(body: string): boolean {
   return body.includes(LOGIN_SHIM_MARKER) || body.includes('loginservice?redirectTo');
+}
+
+/** A mistake in how a command was invoked, or a missing prerequisite. Reported without a stack. */
+export class UsageError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'UsageError';
+  }
 }
 
 export class SessionExpiredError extends Error {

@@ -11,8 +11,9 @@
  * server or in CI.
  */
 
-import { chromium, type BrowserContext } from 'playwright';
+import { type BrowserContext } from 'playwright';
 
+import { launchBrowser, runCommand } from './browser.ts';
 import { AUTH_STATE_PATH, HUB_ORIGIN, isLoginShim, sleep } from './hub.ts';
 
 /**
@@ -39,7 +40,7 @@ export async function hasHubSession(context: BrowserContext): Promise<boolean> {
 }
 
 async function main(): Promise<void> {
-  const browser = await chromium.launch({ headless: false });
+  const browser = await launchBrowser({ headless: false });
   const context = await browser.newContext();
   const page = await context.newPage();
 
@@ -79,5 +80,5 @@ async function main(): Promise<void> {
 }
 
 if (import.meta.filename === process.argv[1]) {
-  await main();
+  await runCommand(main);
 }

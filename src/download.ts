@@ -14,15 +14,19 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 
-import { chromium, type BrowserContext, type Page } from 'playwright';
+import JSZip from 'jszip';
+import { type BrowserContext, type Page } from 'playwright';
 
 import { loadCatalog, type CatalogEntry } from './catalog.ts';
 import { expectedServiceOf, isArea, serviceFromServerUrl, type Area } from './areas.ts';
+import { launchBrowser, runCommand } from './browser.ts';
 import {
   AUTH_STATE_PATH,
+  RAW_DIR,
   SPECS_DIR,
   SPEC_INDEX_PATH,
   SessionExpiredError,
+  UsageError,
   apiReferenceUrl,
   artifactValueUrl,
   isLoginShim,
@@ -47,6 +51,8 @@ interface IndexEntry {
   area: Area;
   basePath: string | null;
   file: string;
+  /** Path of SAP's untouched payload, when one was captured. Relative to specs/. */
+  rawFile: string | null;
   sha256: string;
   downloadedAt: string;
 }
@@ -59,6 +65,8 @@ interface SpecIndex {
 
 interface Options {
   force: boolean;
+  /** Keep SAP's untouched payload alongside the extracted JSON. On by default. */
+  keepRaw: boolean;
   area?: Area;
   only?: Set<string>;
 }
@@ -68,20 +76,18 @@ const REQUEST_DELAY_MS = 400;
 /** How long to let a reference page load before giving up on intercepting its spec. */
 const INTERCEPT_TIMEOUT_MS = 45_000;
 
-/** A mistake in how the command was invoked - reported without a stack trace. */
-class UsageError extends Error {}
-
 const USAGE = `Usage: npm run download [-- <options>]
 
   --area=<area>     Only this area: implementation, operations, shared, unclassified
   --only=<ids>      Only these comma-separated API ids, e.g. CALM_PJM,CALM_TKM
   --force           Re-fetch even when the catalogue version is unchanged
+  --no-raw          Do not keep SAP's untouched payload in specs/raw/
   --help            Show this message
 
 Requires a session from \`npm run login\`.`;
 
 function parseArgs(argv: string[]): Options | null {
-  const options: Options = { force: false };
+  const options: Options = { force: false, keepRaw: true };
 
   for (const arg of argv) {
     if (arg === '--help' || arg === '-h') {
@@ -89,6 +95,8 @@ function parseArgs(argv: string[]): Options | null {
       return null;
     } else if (arg === '--force') {
       options.force = true;
+    } else if (arg === '--no-raw') {
+      options.keepRaw = false;
     } else if (arg.startsWith('--area=')) {
       const value = arg.slice('--area='.length);
       if (!isArea(value)) {
@@ -133,18 +141,45 @@ export function asOpenApiDocument(body: string): OpenApiDocument | null {
   return isOpenApi && hasPaths ? document : null;
 }
 
+/** ZIP local-file-header magic, "PK\x03\x04". */
+function isZip(bytes: Buffer): boolean {
+  return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+}
+
+/** Pull the first OpenAPI document out of a ZIP archive, whatever it happens to be named. */
+export async function specFromZip(archive: Buffer): Promise<OpenApiDocument | null> {
+  const zip = await JSZip.loadAsync(archive);
+  const candidates = Object.values(zip.files)
+    .filter((entry) => !entry.dir && /\.(json|txt)$/i.test(entry.name))
+    // Prefer shallower paths - the spec normally sits at the archive root.
+    .sort((a, b) => a.name.split('/').length - b.name.split('/').length);
+
+  for (const entry of candidates) {
+    const document = asOpenApiDocument(await entry.async('string'));
+    if (document) return document;
+  }
+  return null;
+}
+
+interface FetchedPayload {
+  document: OpenApiDocument | null;
+  /** Exactly what SAP served, untouched. */
+  raw: Buffer;
+  /** File extension implied by the payload's actual bytes. */
+  rawExtension: 'zip' | 'json' | 'bin';
+}
+
 /**
  * Fast path: the artifact's media resource on the OData catalogue.
  *
- * SAP does not document what this returns and it may well be a ZIP rather than the bare
- * document, so anything that is not recognisably an OpenAPI JSON body is treated as a miss
- * and handed to the interception fallback. That avoids taking on an unzip dependency for a
- * payload shape we cannot verify.
+ * SAP does not document the payload shape here. It may be the bare document or a ZIP bundle,
+ * so both are handled and the untouched bytes are kept either way. Anything unrecognisable is
+ * reported as a miss and handed to the interception fallback.
  */
 async function fetchViaArtifactValue(
   context: BrowserContext,
   apiId: string,
-): Promise<OpenApiDocument | null> {
+): Promise<FetchedPayload | null> {
   const url = artifactValueUrl(apiId);
   const response = await context.request.get(url, {
     headers: { accept: 'application/json' },
@@ -152,9 +187,17 @@ async function fetchViaArtifactValue(
   });
   if (!response.ok()) return null;
 
-  const body = await response.text();
-  if (isLoginShim(body)) throw new SessionExpiredError(url);
-  return asOpenApiDocument(body);
+  const raw = await response.body();
+
+  if (isZip(raw)) {
+    return { document: await specFromZip(raw), raw, rawExtension: 'zip' };
+  }
+
+  const text = raw.toString('utf8');
+  if (isLoginShim(text)) throw new SessionExpiredError(url);
+
+  const document = asOpenApiDocument(text);
+  return { document, raw, rawExtension: document ? 'json' : 'bin' };
 }
 
 /**
@@ -279,7 +322,7 @@ async function main(): Promise<void> {
   }
 
   const index = await readIndex();
-  const browser = await chromium.launch();
+  const browser = await launchBrowser();
   const context = await browser.newContext({ storageState: AUTH_STATE_PATH });
   const page = await context.newPage();
 
@@ -306,10 +349,17 @@ async function main(): Promise<void> {
         }
       }
 
-      let document = await fetchViaArtifactValue(context, api.id);
-      if (!document) {
-        document = await fetchViaReferencePage(page, api.id);
+      const payload = await fetchViaArtifactValue(context, api.id);
+      let rawFile: string | null = null;
+
+      if (payload && options.keepRaw) {
+        const rawTarget = path.join(RAW_DIR, `${api.id}.${payload.rawExtension}`);
+        await fs.mkdir(RAW_DIR, { recursive: true });
+        await fs.writeFile(rawTarget, payload.raw);
+        rawFile = path.relative(SPECS_DIR, rawTarget);
       }
+
+      const document = payload?.document ?? (await fetchViaReferencePage(page, api.id));
 
       if (!document) {
         console.error(`  x ${api.id.padEnd(22)} ${api.version.padEnd(8)} no OpenAPI document found`);
@@ -334,13 +384,15 @@ async function main(): Promise<void> {
         area: api.area,
         basePath,
         file: path.relative(SPECS_DIR, target),
+        rawFile,
         sha256: createHash('sha256').update(serialised).digest('hex'),
         downloadedAt: new Date().toISOString(),
       });
 
       const operations = Object.keys(document.paths ?? {}).length;
+      const rawNote = rawFile?.endsWith('.zip') ? ' (+zip)' : '';
       console.log(
-        `  + ${api.id.padEnd(22)} ${api.version.padEnd(8)} ${String(operations).padStart(3)} paths -> ${path.relative(process.cwd(), target)}`,
+        `  + ${api.id.padEnd(22)} ${api.version.padEnd(8)} ${String(operations).padStart(3)} paths${rawNote} -> ${path.relative(process.cwd(), target)}`,
       );
       downloaded += 1;
       await sleep(REQUEST_DELAY_MS);
@@ -369,14 +421,5 @@ async function main(): Promise<void> {
 }
 
 if (import.meta.filename === process.argv[1]) {
-  try {
-    await main();
-  } catch (error) {
-    if (error instanceof UsageError) {
-      console.error(error.message);
-      process.exitCode = 1;
-    } else {
-      throw error;
-    }
-  }
+  await runCommand(main);
 }
